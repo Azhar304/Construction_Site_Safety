@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -22,7 +23,6 @@ from backend.core.config import (  # noqa: E402
     VIDEO_PATH,
     VIOLATION_CLASS_IDS,
 )
-from backend.services.annotator import all_monitored_classes  # noqa: E402
 
 
 def _project_path(*parts: str) -> Path:
@@ -39,11 +39,22 @@ def _file_info(path: Path) -> dict[str, object]:
     }
 
 
+def _video_bytes(path: Path) -> bytes | None:
+    if not path.exists():
+        return None
+
+    return path.read_bytes()
+
+
 def _run_pipeline() -> tuple[bool, str]:
     command = [sys.executable, "-m", "backend.main"]
+    env = os.environ.copy()
+    env.setdefault("YOLO_CONFIG_DIR", str(ROOT))
+    env.setdefault("MPLCONFIGDIR", str(ROOT / ".matplotlib"))
     result = subprocess.run(
         command,
         cwd=ROOT,
+        env=env,
         capture_output=True,
         text=True,
     )
@@ -115,6 +126,8 @@ with left:
             ok, logs = _run_pipeline()
         st.session_state["last_run_ok"] = ok
         st.session_state["last_run_logs"] = logs
+        output_path = _project_path(OUTPUT_VIDEO_PATH)
+        st.session_state["last_output_video"] = _video_bytes(output_path)
         st.rerun()
 
     if "last_run_ok" in st.session_state:
@@ -132,8 +145,11 @@ with right:
 
     with tabs[0]:
         output_path = _project_path(OUTPUT_VIDEO_PATH)
-        if output_path.exists():
-            st.video(str(output_path))
+        output_bytes = st.session_state.get("last_output_video")
+        if output_bytes:
+            st.video(output_bytes)
+        elif output_path.exists():
+            st.video(output_path.read_bytes())
         else:
             st.info("No annotated output has been generated yet.")
 
@@ -154,7 +170,12 @@ with right:
                 "frame_skip": FRAME_SKIP,
                 "confidence_threshold": CONFIDENCE_THRESHOLD,
                 "tracking_enabled": USE_TRACKING,
-                "monitored_classes": all_monitored_classes(),
+                "monitored_classes": list(SITE_CLASS_NAMES.values())
+                + [
+                    name
+                    for name in GEAR_CLASS_NAMES.values()
+                    if name not in SITE_CLASS_NAMES.values()
+                ],
                 "project_files": {
                     "input_video": video_info,
                     "output_video": output_info,

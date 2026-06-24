@@ -43,6 +43,10 @@ Desktop.ini
 ### Streamlit
 .streamlit/
 
+### Runtime caches
+.matplotlib/
+Ultralytics/
+
 ### Notebook checkpoints
 .ipynb_checkpoints/
 
@@ -61,4 +65,3 @@ temp/
 *.mp4
 *.avi
 *.mov
-
