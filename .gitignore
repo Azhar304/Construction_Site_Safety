@@ -57,3 +57,8 @@ models/*.pt
 ### Temporary artifacts
 tmp/
 temp/
+# Videos
+*.mp4
+*.avi
+*.mov
+
