@@ -75,4 +75,4 @@ class Detector:
 
         labels = sorted({d["class_name"] for d in detections})
 
-        return annotated_frame, labels, violations
+        return annotated_frame, detections, labels, violations

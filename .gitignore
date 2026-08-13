@@ -52,10 +52,15 @@ Ultralytics/
 
 ### Generated project outputs
 data/output/*
+data/uploads/*
+data/runtime/
 !data/output/.gitkeep
+!data/uploads/.gitkeep
 
 ### Local model caches and downloads
 models/*.pt
+!models/construction_site_ppe.pt
+!models/ppe_gear.pt
 !models/.gitkeep
 
 ### Temporary artifacts

@@ -2,6 +2,11 @@ VIDEO_PATH = "data/videos/site.mp4"
 
 OUTPUT_VIDEO_PATH = "data/output/annotated_site.mp4"
 
+UPLOAD_DIR = "data/uploads"
+
+EVENT_DB_PATH = "data/runtime/events.sqlite3"
+SNAPSHOT_DIR = "data/runtime/snapshots"
+
 # Site safety model: worn PPE, missing PPE violations, workers, site objects
 SITE_MODEL_PATH = "models/construction_site_ppe.pt"
 SITE_MODEL_URL = (
@@ -18,11 +23,18 @@ GEAR_MODEL_URL = (
 
 # Process every frame for CCTV-style monitoring
 FRAME_SKIP = 1
+CONFIRMATION_FRAMES = 3
 
 CONFIDENCE_THRESHOLD = 0.25
 IOU_THRESHOLD = 0.45
 
 USE_TRACKING = True
+
+LLM_PROVIDER = "ollama"
+OLLAMA_BASE_URL = "http://127.0.0.1:11434"
+OLLAMA_MODEL = "qwen2.5:3b-instruct"
+OLLAMA_TIMEOUT_SECONDS = 8
+LLM_ENABLED = True
 
 SITE_CLASS_NAMES = {
     0: "Hardhat",
@@ -48,6 +60,12 @@ GEAR_CLASS_NAMES = {
 
 # Missing-PPE classes flagged as safety violations
 VIOLATION_CLASS_IDS = {2, 3, 4}
+
+VIOLATION_SEVERITY = {
+    "No Hardhat": "HIGH",
+    "No Mask": "MEDIUM",
+    "No Safety Vest": "HIGH",
+}
 
 # BGR colors for annotation
 COLOR_VIOLATION = (0, 0, 255)
